@@ -285,7 +285,7 @@ static CGFloat ENRMTableTextAnchor(NSAttributedString *text)
       [rowData.backgroundColor setFill];
       UIRectFill(cellRect);
 
-      if (!self.hidesOuterBorder) {
+      if (!self.hidesOuterBorder && !self.drawsRowBordersOnly) {
         [_borderColor setStroke];
         UIBezierPath *border = [UIBezierPath bezierPathWithRect:cellRect];
         border.lineWidth = _borderWidth;
@@ -318,13 +318,16 @@ static CGFloat ENRMTableTextAnchor(NSAttributedString *text)
     yOffset += rowHeight;
   }
 
-  if (self.hidesOuterBorder) {
+  if (self.hidesOuterBorder || self.drawsRowBordersOnly) {
     [self drawInnerBorders];
+  }
+  if (self.hidesOuterBorder || _borderWidth <= 0) {
     return;
   }
 
-  // The container's corner mask cuts the square cell strokes; draw the arcs.
-  if (_cornerRadius > 0 && _borderWidth > 0) {
+  // The container's corner mask cuts the square cell strokes; draw the arcs. Row borders stroke no cells, so they
+  // need the whole outline, which is where the cell strokes would put it.
+  if (_cornerRadius > 0 || self.drawsRowBordersOnly) {
     [_borderColor setStroke];
     UIBezierPath *outline = [UIBezierPath bezierPathWithRoundedRect:self.bounds cornerRadius:_cornerRadius];
     outline.lineWidth = _borderWidth;
@@ -343,7 +346,7 @@ static CGFloat ENRMTableTextAnchor(NSAttributedString *text)
   CGSize size = self.bounds.size;
   UIBezierPath *lines = [UIBezierPath bezierPath];
   CGFloat x = 0;
-  for (NSUInteger c = 0; c + 1 < _columnWidths.count; c++) {
+  for (NSUInteger c = 0; !self.drawsRowBordersOnly && c + 1 < _columnWidths.count; c++) {
     x += [_columnWidths[c] doubleValue];
     [lines appendPath:[UIBezierPath bezierPathWithRect:CGRectMake(x - halfWidth, 0, _borderWidth, size.height)]];
   }

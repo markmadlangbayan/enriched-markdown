@@ -96,6 +96,11 @@ const argTypes = {
     control: 'boolean',
     description: 'markdownStyle.table.outerBorder',
   },
+  borders: {
+    options: ['cell', 'row'],
+    control: { type: 'select' as const },
+    description: 'markdownStyle.table.borders',
+  },
   cellPaddingHorizontal: numberControl(
     'markdownStyle.table.cellPaddingHorizontal',
     { min: 4, max: 24, step: 2 }
@@ -171,6 +176,31 @@ export const WithoutOuterBorder: TextStory<TableStyleControls> = {
       <EnrichedMarkdownTextStory
         title="Table Without Outer Border"
         description="markdownStyle.table.outerBorder: false draws only the lines between cells, for a table inside a container that has its own border."
+        {...rest}
+        style={{ table: toTableStyle(controls) }}
+      />
+    );
+  },
+};
+
+export const RowBorders: TextStory<TableStyleControls> = {
+  args: {
+    markdown: MARKDOWN,
+    flavor: 'github',
+    ...tableStyledDefaults,
+    borders: 'row',
+    outerBorder: false,
+    borderRadius: 0,
+    headerBackgroundColor: '#ffffff',
+    rowOddBackgroundColor: '#ffffff',
+  },
+  argTypes,
+  render: (args) => {
+    const { controls, rest } = splitStyleControls(args, tableStyledDefaults);
+    return (
+      <EnrichedMarkdownTextStory
+        title="Table Row Borders"
+        description="markdownStyle.table.borders: 'row' draws only the lines between rows. With outerBorder: false the table has horizontal separators only."
         {...rest}
         style={{ table: toTableStyle(controls) }}
       />

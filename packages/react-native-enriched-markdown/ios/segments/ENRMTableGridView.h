@@ -23,6 +23,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Draws only the lines between cells, not the border around the table.
 @property (nonatomic, assign) BOOL hidesOuterBorder;
+/// Draws only the lines between rows, not the ones between columns.
+@property (nonatomic, assign) BOOL drawsRowBordersOnly;
 @property (nonatomic, copy, nullable) NSMenu *_Nullable (^menuProvider)(void);
 
 @property (nonatomic, strong, nullable) StyleConfig *spoilerConfig;

@@ -39,6 +39,8 @@ typedef NS_ENUM(NSInteger, ENRMTableIOSItemKind) {
 
 /// Draws only the lines between cells, not the border around the table.
 @property (nonatomic, assign) BOOL hidesOuterBorder;
+/// Draws only the lines between rows, not the ones between columns.
+@property (nonatomic, assign) BOOL drawsRowBordersOnly;
 @property (nonatomic, copy, nullable) ENRMTableIOSLinkBlock onLinkTap;
 @property (nonatomic, copy, nullable) ENRMTableIOSLinkBlock onLinkLongTap;
 @property (nonatomic, copy, nullable) void (^onImageTap)(NSString *url, NSString *altText);

@@ -1147,6 +1147,11 @@ BOOL applyMarkdownStyleToConfig(StyleConfig *config, const MarkdownStyle &newSty
     }
   }
 
+  if (newStyle.table.borders != oldStyle.table.borders) {
+    [config setTableBorders:@(newStyle.table.borders.c_str())];
+    changed = YES;
+  }
+
   if (newStyle.table.align != oldStyle.table.align) {
     [config setTableAlign:@(newStyle.table.align.c_str())];
     changed = YES;

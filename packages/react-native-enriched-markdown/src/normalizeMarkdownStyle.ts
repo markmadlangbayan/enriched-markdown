@@ -252,6 +252,7 @@ const DEFAULT_NORMALIZED_STYLE = Object.freeze({
     cellPaddingVertical: 8,
     horizontalOverflow: 0,
     outerBorder: true,
+    borders: 'cell',
     align: '' as const,
   },
   math: {

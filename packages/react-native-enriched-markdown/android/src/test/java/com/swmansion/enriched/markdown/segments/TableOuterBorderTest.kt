@@ -50,6 +50,25 @@ class TableOuterBorderTest {
     assertTrue("$crossing vs $line", abs(crossing - line) <= 2)
   }
 
+  @Test
+  fun rowBordersDrawOnlyTheLinesBetweenRows() {
+    val table = render(outerBorder = false, borderColor = Color.BLACK, borders = "row")
+    assertEquals(255, table.brightness(1, table.rowBoundary / 2))
+    assertEquals(255, table.brightness(table.columnBoundary / 2, 1))
+    assertEquals(255, table.brightness(table.columnBoundary + 1, table.rowBoundary / 2))
+    assertTrue(table.brightness(table.columnBoundary / 2, table.rowBoundary + 1) < 128)
+    assertTrue(table.brightness(table.columnBoundary + 1, table.rowBoundary + 1) < 128)
+  }
+
+  @Test
+  fun rowBordersKeepTheOuterBorder() {
+    val table = render(outerBorder = true, borderColor = Color.BLACK, borders = "row")
+    assertTrue(table.brightness(1, table.rowBoundary / 2) < 128)
+    assertTrue(table.brightness(table.columnBoundary / 2, 1) < 128)
+    assertEquals(255, table.brightness(table.columnBoundary + 1, table.rowBoundary / 2))
+    assertTrue(table.brightness(table.columnBoundary / 2, table.rowBoundary + 1) < 128)
+  }
+
   private class RenderedTable(
     val bitmap: Bitmap,
     val columnBoundary: Int,
@@ -65,6 +84,7 @@ class TableOuterBorderTest {
   private fun render(
     outerBorder: Boolean,
     borderColor: Int,
+    borders: String = "cell",
   ): RenderedTable {
     fun row(
       type: NodeType,
@@ -85,6 +105,7 @@ class TableOuterBorderTest {
         table =
           mapOf(
             "outerBorder" to outerBorder,
+            "borders" to borders,
             "borderColor" to borderColor,
             "borderWidth" to 4.0,
             "cellPaddingVertical" to 8.0,

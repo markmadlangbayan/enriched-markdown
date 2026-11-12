@@ -445,6 +445,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)setTableHorizontalOverflow:(CGFloat)newValue;
 - (BOOL)tableOuterBorder;
 - (void)setTableOuterBorder:(BOOL)newValue;
+- (NSString *)tableBorders;
+- (void)setTableBorders:(NSString *)newValue;
 - (NSString *)tableAlign;
 - (void)setTableAlign:(NSString *)newValue;
 // Task list checkbox properties

@@ -30,7 +30,7 @@ static UIView *ENRMOuterBorderTestGrid(UIView *view)
 }
 
 // Renders a 2x2 table with invisible text, so the only dark pixels are the borders.
-- (void)renderWithOuterBorder:(BOOL)outerBorder borderColor:(RCTUIColor *)borderColor
+- (void)renderWithOuterBorder:(BOOL)outerBorder borders:(NSString *)borders borderColor:(RCTUIColor *)borderColor
 {
   StyleConfig *config = [[StyleConfig alloc] init];
   [config setTableFontSize:14];
@@ -43,6 +43,7 @@ static UIView *ENRMOuterBorderTestGrid(UIView *view)
   [config setTableBorderWidth:kOuterBorderTestLineWidth];
   [config setTableCellPaddingVertical:8];
   [config setTableOuterBorder:outerBorder];
+  [config setTableBorders:borders];
 
   ENRMMarkdownParser *parser = [[ENRMMarkdownParser alloc] init];
   MarkdownASTNode *root = [parser parseMarkdown:@"| a | b |\n| - | - |\n| c | d |"
@@ -97,14 +98,14 @@ static UIView *ENRMOuterBorderTestGrid(UIView *view)
 
 - (void)testOuterBorderIsDrawnByDefault
 {
-  [self renderWithOuterBorder:YES borderColor:[RCTUIColor blackColor]];
+  [self renderWithOuterBorder:YES borders:@"cell" borderColor:[RCTUIColor blackColor]];
   XCTAssertLessThan([self brightnessAtX:0 y:self.rowBoundary / 2], 128);
   XCTAssertLessThan([self brightnessAtX:self.columnBoundary / 2 y:0], 128);
 }
 
 - (void)testHiddenOuterBorderKeepsTheLinesBetweenCells
 {
-  [self renderWithOuterBorder:NO borderColor:[RCTUIColor blackColor]];
+  [self renderWithOuterBorder:NO borders:@"cell" borderColor:[RCTUIColor blackColor]];
   XCTAssertEqual([self brightnessAtX:0 y:self.rowBoundary / 2], 255);
   XCTAssertEqual([self brightnessAtX:self.columnBoundary / 2 y:0], 255);
   XCTAssertLessThan([self brightnessAtX:self.columnBoundary y:self.rowBoundary / 2], 128);
@@ -113,11 +114,30 @@ static UIView *ENRMOuterBorderTestGrid(UIView *view)
 
 - (void)testTranslucentLinesAreNotDarkerWhereTheyCross
 {
-  [self renderWithOuterBorder:NO borderColor:[RCTUIColor colorWithWhite:0 alpha:0.5]];
+  [self renderWithOuterBorder:NO borders:@"cell" borderColor:[RCTUIColor colorWithWhite:0 alpha:0.5]];
   uint8_t line = [self brightnessAtX:self.columnBoundary / 2 y:self.rowBoundary];
   uint8_t crossing = [self brightnessAtX:self.columnBoundary y:self.rowBoundary];
   XCTAssertLessThan(line, 255);
   XCTAssertEqualWithAccuracy(crossing, line, 2);
+}
+
+- (void)testRowBordersDrawOnlyTheLinesBetweenRows
+{
+  [self renderWithOuterBorder:NO borders:@"row" borderColor:[RCTUIColor blackColor]];
+  XCTAssertEqual([self brightnessAtX:0 y:self.rowBoundary / 2], 255);
+  XCTAssertEqual([self brightnessAtX:self.columnBoundary / 2 y:0], 255);
+  XCTAssertEqual([self brightnessAtX:self.columnBoundary y:self.rowBoundary / 2], 255);
+  XCTAssertLessThan([self brightnessAtX:self.columnBoundary / 2 y:self.rowBoundary], 128);
+  XCTAssertLessThan([self brightnessAtX:self.columnBoundary y:self.rowBoundary], 128);
+}
+
+- (void)testRowBordersKeepTheOuterBorder
+{
+  [self renderWithOuterBorder:YES borders:@"row" borderColor:[RCTUIColor blackColor]];
+  XCTAssertLessThan([self brightnessAtX:0 y:self.rowBoundary / 2], 128);
+  XCTAssertLessThan([self brightnessAtX:self.columnBoundary / 2 y:0], 128);
+  XCTAssertEqual([self brightnessAtX:self.columnBoundary y:self.rowBoundary / 2], 255);
+  XCTAssertLessThan([self brightnessAtX:self.columnBoundary / 2 y:self.rowBoundary], 128);
 }
 
 @end

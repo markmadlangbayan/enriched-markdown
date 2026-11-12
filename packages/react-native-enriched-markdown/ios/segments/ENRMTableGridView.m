@@ -123,7 +123,7 @@
   NSBezierPath *lines = [NSBezierPath bezierPath];
   lines.windingRule = NSWindingRuleNonZero;
   CGFloat x = 0;
-  for (NSUInteger c = 0; c + 1 < _columnWidths.count; c++) {
+  for (NSUInteger c = 0; !self.drawsRowBordersOnly && c + 1 < _columnWidths.count; c++) {
     x += [_columnWidths[c] doubleValue];
     [lines appendBezierPathWithRect:NSMakeRect(x - halfWidth, 0, _borderWidth, size.height)];
   }
@@ -162,7 +162,7 @@
       [rowData.backgroundColor setFill];
       NSRectFill(cellRect);
 
-      if (!self.hidesOuterBorder) {
+      if (!self.hidesOuterBorder && !self.drawsRowBordersOnly) {
         [_borderColor setStroke];
         NSBezierPath *border = [NSBezierPath bezierPathWithRect:cellRect];
         border.lineWidth = _borderWidth;
@@ -183,13 +183,16 @@
     yOffset += rowHeight;
   }
 
-  if (self.hidesOuterBorder) {
+  if (self.hidesOuterBorder || self.drawsRowBordersOnly) {
     [self drawInnerBorders];
-  } else if (outline && _borderWidth > 0) {
-    // The rounded clip cuts the square cell strokes; draw the arcs.
+  }
+  // The rounded clip cuts the square cell strokes; draw the arcs. Row borders stroke no cells, so they need the
+  // whole outline, which is where the cell strokes would put it.
+  if (!self.hidesOuterBorder && _borderWidth > 0 && (outline || self.drawsRowBordersOnly)) {
+    NSBezierPath *frame = outline ?: [NSBezierPath bezierPathWithRect:self.bounds];
     [_borderColor setStroke];
-    outline.lineWidth = _borderWidth;
-    [outline stroke];
+    frame.lineWidth = _borderWidth;
+    [frame stroke];
   }
 
   [[NSGraphicsContext currentContext] restoreGraphicsState];

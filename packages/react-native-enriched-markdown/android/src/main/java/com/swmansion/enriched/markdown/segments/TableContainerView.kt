@@ -497,7 +497,7 @@ class TableContainerView(
               // Defensive: the row colour follows the position, so it changes only if a body row
               // became a header row.
               if (previous.rowBackground != rowBg) {
-                it.configure(rowBg, tableStyle.borderColor, tableStyle.borderWidth, strokesBorder = tableStyle.outerBorder)
+                it.configure(rowBg, tableStyle.borderColor, tableStyle.borderWidth, strokesBorder = tableStyle.strokesCells)
                 it.invalidate()
               }
               if (previous.data === data) {
@@ -508,7 +508,7 @@ class TableContainerView(
             }
           } else {
             CellBackgroundView(context).apply {
-              configure(rowBg, tableStyle.borderColor, tableStyle.borderWidth, strokesBorder = tableStyle.outerBorder)
+              configure(rowBg, tableStyle.borderColor, tableStyle.borderWidth, strokesBorder = tableStyle.strokesCells)
               setOnLongClickListener { view -> showContextMenu(view) }
               importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             }
@@ -548,7 +548,9 @@ class TableContainerView(
       yOffset += rowHeight
     }
     // The first column and row have no line before them.
-    if (!tableStyle.outerBorder) gridContainer.setInnerBorders(cellLefts.drop(1), rowTops.drop(1))
+    if (!tableStyle.strokesCells) {
+      gridContainer.setInnerBorders(if (tableStyle.drawsRowBordersOnly) emptyList() else cellLefts.drop(1), rowTops.drop(1))
+    }
     gridContainer.layoutParams = LayoutParams(ceil(totalTableWidth).toInt(), ceil(totalTableHeight).toInt())
   }
 
@@ -1236,7 +1238,7 @@ class TableContainerView(
         canvas.save()
         canvas.clipPath(path)
         super.dispatchDraw(canvas)
-        if (!drawsOuterBorder) drawInnerBorders(canvas)
+        drawInnerBorders(canvas)
         canvas.restore()
         if (drawsOuterBorder) {
           val halfStroke = paint.strokeWidth / 2
@@ -1245,7 +1247,8 @@ class TableContainerView(
         }
       } else {
         super.dispatchDraw(canvas)
-        if (drawsOuterBorder) canvas.drawRect(rect, paint) else drawInnerBorders(canvas)
+        drawInnerBorders(canvas)
+        if (drawsOuterBorder) canvas.drawRect(rect, paint)
       }
     }
   }

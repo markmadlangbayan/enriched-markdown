@@ -22,8 +22,14 @@ data class TableStyle(
   val cellPaddingVertical: Float,
   val horizontalOverflow: Float,
   val outerBorder: Boolean,
+  val borders: String,
   val align: String,
 ) : BaseBlockStyle {
+  val drawsRowBordersOnly: Boolean get() = borders == "row"
+
+  /** Each cell strokes its own border only in the default grid; otherwise the grid draws the lines in one pass. */
+  val strokesCells: Boolean get() = outerBorder && !drawsRowBordersOnly
+
   companion object {
     fun fromReadableMap(
       map: ReadableMap,
@@ -49,6 +55,7 @@ data class TableStyle(
       val cellPaddingVertical = parser.toPixelFromDIP(map.getDouble("cellPaddingVertical").toFloat())
       val horizontalOverflow = parser.toPixelFromDIP(map.getDouble("horizontalOverflow").toFloat())
       val outerBorder = parser.parseBoolean(map, "outerBorder", true)
+      val borders = parser.parseString(map, "borders", "cell")
       val align = parser.parseString(map, "align")
 
       return TableStyle(
@@ -71,6 +78,7 @@ data class TableStyle(
         cellPaddingVertical = cellPaddingVertical,
         horizontalOverflow = horizontalOverflow,
         outerBorder = outerBorder,
+        borders = borders,
         align = align,
       )
     }
