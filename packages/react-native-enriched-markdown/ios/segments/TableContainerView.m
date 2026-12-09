@@ -613,6 +613,7 @@ static void ENRMTableComputeLayout(NSArray<NSArray<TableCellData *> *> *rows, NS
 
   ENRMTableGridView *gridView = (ENRMTableGridView *)_gridContainer;
   gridView.hidesOuterBorder = !self.config.tableOuterBorder;
+  gridView.drawsRowBordersOnly = [self.config.tableBorders isEqualToString:@"row"];
   [gridView updateWithRows:[rowDataArray copy]
                columnWidths:_colWidths
                  rowHeights:_rowHeights
@@ -652,6 +653,7 @@ static void ENRMTableComputeLayout(NSArray<NSArray<TableCellData *> *> *rows, NS
 
   ENRMTableIOSGridView *gridView = (ENRMTableIOSGridView *)_gridContainer;
   gridView.hidesOuterBorder = !self.config.tableOuterBorder;
+  gridView.drawsRowBordersOnly = [self.config.tableBorders isEqualToString:@"row"];
   [gridView updateWithRows:[rowDataArray copy]
                columnWidths:_colWidths
                  rowHeights:_rowHeights

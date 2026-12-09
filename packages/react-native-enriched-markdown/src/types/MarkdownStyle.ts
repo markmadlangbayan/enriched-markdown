@@ -279,6 +279,11 @@ interface TableStyle extends BaseBlockStyle {
    */
   outerBorder?: boolean;
   /**
+   * Which lines between cells are drawn: `cell` draws a line around every
+   * cell, `row` only the lines between rows. Defaults to `cell`.
+   */
+  borders?: 'cell' | 'row';
+  /**
    * Horizontal alignment of the whole table within the container. Only applies
    * when the table is narrower than the container; tables that overflow and
    * scroll always start at the table's beginning. When unset, tables keep the

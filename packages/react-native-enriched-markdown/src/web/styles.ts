@@ -780,6 +780,21 @@ function tableFrameStyle(style: MarkdownStyleInternal): CSSProperties {
   };
 }
 
+// Row borders draw only the lines between rows. The table's own border still frames the table, because in the
+// collapsing border model a table border wins over a cell's 'none' on the table edges.
+function tableCellBorders(
+  table: MarkdownStyleInternal['table']
+): CSSProperties {
+  const line = `${table.borderWidth}px solid ${table.borderColor}`;
+  const sides = table.borders === 'row' ? 'none' : line;
+  return {
+    borderTop: line,
+    borderBottom: line,
+    borderLeft: sides,
+    borderRight: sides,
+  };
+}
+
 function tableHeaderCellStyle(
   style: MarkdownStyleInternal,
   align: 'left' | 'center' | 'right' | 'default' | undefined
@@ -793,7 +808,7 @@ function tableHeaderCellStyle(
       normalizeFontFamily(table.fontFamily),
     fontWeight: 'bold',
     padding: `${table.cellPaddingVertical}px ${table.cellPaddingHorizontal}px`,
-    border: `${table.borderWidth}px solid ${table.borderColor}`,
+    ...tableCellBorders(table),
     textAlign: resolveColumnAlign(align),
   };
 }
@@ -805,7 +820,7 @@ function tableCellStyle(
   const table = style.table;
   return {
     padding: `${table.cellPaddingVertical}px ${table.cellPaddingHorizontal}px`,
-    border: `${table.borderWidth}px solid ${table.borderColor}`,
+    ...tableCellBorders(table),
     textAlign: resolveColumnAlign(align),
   };
 }
